@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de actividades de la vida diaria ADLQ</title>
+    <style>
+        :root { 
+            --azul-oscuro: #0a2558; 
+            --azul-medio: #1e56a0; 
+            --azul-claro: #d6e4f0;
+            --azul-intercalado: #f1f6fa;
+            --gris-fondo: #f9f9f9; 
+            --blanco: #ffffff;
+            --rojo-alerta: #c62828;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: var(--azul-claro); 
+            color: #333; 
+            margin: 0; 
+            padding: 10px; 
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: auto; 
+            background: var(--blanco); 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); 
+        }
+        
+        h1 { 
+            color: var(--azul-oscuro); 
+            text-align: center; 
+            margin-bottom: 20px; 
+            font-size: 1.6em; 
+            font-weight: 800;
+            border-bottom: 3px solid var(--azul-oscuro); 
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--azul-medio);
+            background: var(--azul-intercalado);
+            padding: 12px;
+            font-size: 1.1em;
+            border-left: 5px solid var(--azul-oscuro);
+            margin-top: 30px;
+        }
+        
+        .datos-clinicos { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 15px; 
+            background: var(--gris-fondo); 
+            padding: 20px; 
+            border: 1px solid var(--azul-claro); 
+            border-radius: 6px; 
+            margin-bottom: 25px; 
+        }
+
+        .field label { 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            color: var(--azul-oscuro); 
+            display: block; 
+            margin-bottom: 5px; 
+        }
+
+        input, select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-size: 1em;
+        }
+
+        .instrucciones {
+            background: #fff8e1;
+            padding: 15px;
+            border: 1px solid #ffe082;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #856404;
+            line-height: 1.4;
+            font-size: 0.95em;
+        }
+
+        .pregunta-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+
+        .pregunta-titulo {
+            font-weight: bold;
+            color: var(--azul-oscuro);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.3;
+        }
+
+        .opciones-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opcion-btn {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            border: 2px solid #eee;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .opcion-btn:hover { background: var(--azul-intercalado); }
+
+        .pts-num {
+            font-weight: 900;
+            color: var(--azul-oscuro);
+            margin-right: 15px;
+            min-width: 25px;
+            font-size: 1.2em;
+        }
+
+        input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .opcion-btn.selected {
+            border-color: var(--azul-medio);
+            background-color: var(--azul-claro);
+        }
+
+        .barra-puntaje {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 1em;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .btn-imprimir {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: var(--azul-medio);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin: 40px 0;
+        }
+
+        .btn-imprimir:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            color: var(--rojo-alerta);
+            text-align: center;
+            font-weight: bold;
+            margin-top: -30px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .hidden { display: none; }
+
+        @media print {
+            .btn-imprimir, .barra-puntaje, .instrucciones, .pregunta-card, h2, #preguntasContainer, h1, .datos-clinicos, .error-msg { display: none !important; }
+            body { background: white; padding: 0; margin: 0; }
+            .container { box-shadow: none; border: none; width: 100%; padding: 0; margin: 0; max-width: 100%; }
+            .print-only { display: block !important; }
+            .resumen-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 5px 20px;
+                font-size: 9pt;
+            }
+            .item-print { border-bottom: 1px solid #eee; padding: 2px 0; }
+            .cat-section { margin-top: 15px; border-top: 2px solid #000; padding-top: 10px; font-size: 10pt; }
+            .titulo-pdf { display: block !important; text-align: center; margin-bottom: 10px; font-size: 16pt; font-weight: bold; color: black; border-bottom: 2px solid black; padding-bottom: 5px; }
+        }
+
+        .print-only { display: none; }
+        .titulo-pdf { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cuestionario de actividades de la vida diaria ADLQ</h1>
+    
+    <div class="datos-clinicos">
+        <div class="field"><label>Nombre y Apellido:</label><input type="text" id="nombre"></div>
+        <div class="field"><label>Fecha:</label><input type="date" id="fecha"></div>
+        <div class="field">
+            <label>Informante:</label>
+            <select id="informante" onchange="toggleExtra('informante', 'extraInformante')">
+                <option value="paciente">Paciente</option>
+                <option value="esposo/a">Esposo/a</option>
+                <option value="hijo/a">Hijo/a</option>
+                <option value="cuidador/a">Cuidador/a</option>
+                <option value="otro">Otro</option>
+            </select>
+            <input type="text" id="extraInformante" class="hidden" placeholder="Especifique informante..." style="margin-top:5px">
+        </div>
+        <div class="field">
+            <label>Educación:</label>
+            <select id="educacion" onchange="toggleExtra('educacion', 'extraEducacion')">
+                <option value="primario">Primario</option>
+                <option value="secundario">Secundario</option>
+                <option value="terciario">Terciario</option>
+                <option value="ninguno">Ninguno</option>
+                <option value="otros">Otros</option>
+            </select>
+            <input type="text" id="extraEducacion" class="hidden" placeholder="Especifique educación..." style="margin-top:5px">
+        </div>
+    </div>
+
+    <div class="instrucciones">
+        INSTRUCCIONES: seleccione la alternativa que mejor describa la situación actual del paciente con respecto a las actividades que se mencionan a continuación.
+    </div>
+
+    <div id="preguntasContainer"></div>
+
+    <div id="mensajeError" class="error-msg">Por favor, responda todas las preguntas para poder imprimir.</div>
+    <button id="botonImprimir" class="btn-imprimir" onclick="imprimir()">Imprimir Informe ADLQ</button>
+</div>
+
+<div class="barra-puntaje">Puntaje Total: <span id="totalFlotante">0</span></div>
+
+<div class="print-only">
+    <div class="titulo-pdf">Cuestionario de actividades de la vida diaria ADLQ</div>
+    <div id="infoPacientePrint" style="border-bottom: 2px solid #000; padding: 10px 0; margin-bottom: 10px; font-size: 10pt;"></div>
+    <div class="resumen-grid" id="cuerpoResultados"></div>
+    <div class="cat-section" id="seccionCategorias"></div>
+    <h3 id="totalFinalPrint" style="text-align:right; margin-top:10px; border-top:1px solid #000;"></h3>
+</div>
+
+<script>
+    const data = [
+        { cat: "Actividades de autocuidado", qs: ["Alimentación", "Vestido", "Baño", "Evacuación", "Toma de medicación", "Interés en el aspecto personal"],
+          opts: [
+              ["0 Ningún problema", "1 Independiente, pero lento o con algún derrame", "2 Necesita ayuda para cortar o servirse, se derrama con frecuencia", "3 Debe ser alimentado por otro en la mayoría de las comidas", "9 No sé"],
+              ["0 Ningún problema", "1 Independiente, pero lento o torpe", "2 Secuencia incorrecta, se olvida de algunos ítems", "3 Necesita ayuda para vestirse", "9 No sé"],
+              ["0 Ningún problema", "1 Se baña solo, pero necesita que se le recuerde", "2 Se baña solo pero con ayuda", "3 Debe ser bañado por otro", "9 No sé"],
+              ["0 Va al baño independientemente", "1 Va al baño cuando se le recuerda, algunos accidentes", "2 Necesita asistencia para la evacuación", "3 No tienen control de orina o intestinos", "9 No sé"],
+              ["0 Recuerda sin ayuda", "1 Recuerda si las dosis están guardadas en un lugar especial", "2 Necesita recordatorios escritos o hablados", "3 Otro debe darle la medicación", "9 No toma medicación regularmente / No sé"],
+              ["0 Igual que siempre", "1 Interesado si sale, pero no en casa", "2 Permite que otro lo acicale o ayude en el arreglo de su apariencia, o lo hace sólo si se le pide", "3 Se resiste a esfuerzos del cuidador de acicalarlo", "9 No sé"]
+          ]
+        },
+        { cat: "Cuidado de la casa", qs: ["Cocinar, preparar las comidas", "Poner la mesa", "Tareas domésticas", "Mantenimiento de la casa", "Reparaciones de la casa", "Lavado"],
+          opts: [
+              ["0 Planifica y prepara las comidas sin dificultad", "1 Cocina algo, pero menos que habitualmente, o menos variedad", "2 Logra alguna comida, pero solamente si ha sido ya preparado previamente", "3 No hace nada para preparar comidas", "9 Nunca hizo esa actividad / No sé"],
+              ["0 Ningún problema", "1 Independiente, pero lento o torpe", "2 Se olvida algunos ítems o los pone en el lugar equivocado", "3 Ya no hace esa actividad", "9 Nunca hizo esa actividad / No sé"],
+              ["0 Hace las tareas de la casa como de costumbre", "1 Hace por lo menos la mitad de su trabajo", "2 Hace limpieza ocasionalmente o solo pequeñas tareas", "3 No hace ya ninguna tarea de la casa", "9 Nunca hizo esta actividad / No sé"],
+              ["0 Realiza todas las tareas que acostumbraba", "1 Realiza al menos la mitad de las tareas usuales", "2 Ocasionalmente pasa el rastrillo o alguna otra tarea menor", "3 Ya no hace ningún tipo actividad de mantenimiento", "9 Nunca hizo esta actividad / No sé"],
+              ["0 Hace los arreglos usuales", "1 Hace al menos la mitad de los arreglos o reparaciones", "2 Ocasionalmente hace algún arreglo menor", "3 Ya no hace ningún arreglo", "9 Nunca hizo esta actividad / No sé"],
+              ["0 Realiza el lavado como de costumbre (el mismo esquema, y rutina)", "1 Hace el lavado menos frecuentemente", "2 Hace el lavado sólo si se le recuerda, olvida poner el detergente o los pasos del lavarropas", "3 Ya no hace el lavado", "9 Nunca hizo esta actividad / No sé"]
+          ]
+        },
+        { cat: "Empleo y Recreación", qs: ["Empleo", "Recreación", "Instituciones (p.ej. clubes, asociaciones)", "Viaje"],
+          opts: [
+              ["0 Continúa trabajando como de costumbre", "1 Algunos problemas leves en tareas de rutina", "2 Trabaja en un trabajo más fácil o menos tiempo, amenazado con perder el trabajo", "3 Ya no trabaja", "9 Nunca trabajó / se jubiló antes de enfermar / No sé"],
+              ["0 Igual que de costumbre", "1 Participa en actividades recreativas menos seguido", "2 Ha perdido algunas habilidades necesarias para actividades recreativas (como bridge, jugar al golf), necesita que se lo persuada para participar", "3 Ya no realiza actividades recreativas", "9 Nunca realizó actividades recreativas / No sé"],
+              ["0 Concurre a reuniones, encuentros, toma las responsabilidades como de costumbre", "1 Concurre menos frecuentemente", "2 Asiste ocasionalmente, pero no tiene responsabilidades importantes", "3 Ya no concurre más", "9 Nunca participó en una Institución / No sé"],
+              ["0 Igual que siempre", "1 Sale sólo si maneja otra persona", "2 Sale en silla de ruedas", "3 Nunca sale. Encerrado en su casa o en el hospital", "9 No sé"]
+          ]
+        },
+        { cat: "Compras y dinero", qs: ["Compras de comida", "Manejo del dinero", "Manejo de las finanzas"],
+          opts: [
+              ["0 Ningún problema", "1 Olvida algunos ítems o compra ítems innecesarios", "2 Necesita estar acompañado cuando sale de compras", "3 Ya no hace las compras", "9 Nunca tuvo responsabilidad en esta tarea / No sé"],
+              ["0 Ningún problema", "1 Tiene problemas al pagar la cantidad apropiada, o en contar el dinero", "2 Pierde la plata o no puede encontrarla", "3 Ya no maneja dinero", "9 Nunca tuvo esta responsabilidad / No sé"],
+              ["0 Ningún problema en pago de facturas, o en el banco", "1 Paga las facturas atrasado; algún problema al hacer los cheques", "2 Se olvida de pagar las facturas, tiene problemas con hacer el balance de la libreta de cheques, necesita ayuda", "3 Ya no maneja las finanzas", "9 Nunca tuvo esta responsabilidad / No sé"]
+          ]
+        },
+        { cat: "Viaje y transporte", qs: ["Transporte público", "Manejo", "Movilidad por el barrio", "Viajar fuera del ambiente familiar"],
+          opts: [
+              ["0 Usa el transporte público como de costumbre", "1 Usa el transporte público con menos frecuencia", "2 Se ha perdido usando el transporte publico", "3 Ya no utiliza el transporte público", "9 Nunca usó transpte público en forma regular / No sé"],
+              ["0 Maneja como de costumbre", "1 Maneja más cautelosamente", "2 Maneja menos cuidadosamente, se ha perdido mientras manejaba", "3 Ya no maneja", "9 Nunca manejó / No sé"],
+              ["0 Igual que de costumbre", "1 Sale menos frecuentemente", "2 Se ha perdido en el barrio", "3 Ya no sale acompañado", "9 Esta actividad era restringida en el pasado / No sé"],
+              ["0 Igual que de costumbre", "1 Ocasionalmente se desorienta en lugares desconocidos", "2 Se desorienta mucho pero es capaz de manejarse si está acompañado", "3 Ya no es capaz de viajar", "9 Nunca hizo esta actividad / No sé"]
+          ]
+        },
+        { cat: "Comunicación", qs: ["Uso del teléfono", "Habla/ Conversación", "Comprensión", "Lectura", "Escritura"],
+          opts: [
+              ["0 Igual que de costumbre", "1 Llama a unos pocos números familiares", "2 Solamente atiende el teléfono (no realiza llamadas)", "3 No usa el teléfono para nada", "9 Nunca tuvo teléfono / No sé"],
+              ["0 Igual que de costumbre", "1 Menos comunicativo tiene problemas para encontrar nombres o palabras", "2 Comete errores ocasionales al hablar", "3 El discurso es casi ininteligible", "9 No sé"],
+              ["0 Entiende todo lo que se dice como de costumbre", "1 Pide que se le repita", "2 Tiene dificultades para comprender conversaciones o algunas palabras específicas ocasionalmente", "3 No comprende lo que la gente dice, la mayoría del tiempo", "9 No sé"],
+              ["0 Igual que de costumbre", "1 Lee menos frecuentemente", "2 Tiene dificultad en comprender o recordar lo que ha leído", "3 Ha dejado de leer", "9 Nunca leyó demasiado / No sé"],
+              ["0 Igual que de costumbre", "1 Escribe con menor frecuencia, comete errores ortográficos ocasionalmente", "2 Firma o escribe su nombre, pero ninguna otra escritura", "3 Nunca escribe", "9 Nunca escribió demasiado / No sé"]
+          ]
+        }
+    ];
+
+    const container = document.getElementById('preguntasContainer');
+    let qGlobalIndex = 1;
+
+    data.forEach(categoria => {
+        const catTitle = document.createElement('h2');
+        catTitle.innerText = `Categoría: ${categoria.cat}`;
+        container.appendChild(catTitle);
+
+        categoria.qs.forEach((preguntaNombre, qIdx) => {
+            const card = document.createElement('div');
+            card.className = 'pregunta-card';
+            
+            let html = `<div class="pregunta-titulo" id="tit-q${qGlobalIndex}">${qGlobalIndex}- ${preguntaNombre}:</div><div class="opciones-lista">`;
+            
+            categoria.opts[qIdx].forEach((textoOpcion, oIdx) => {
+                const valor = textoOpcion.charAt(0);
+                const soloTexto = textoOpcion.substring(1).trim();
+                html += `
+                    <label class="opcion-btn" id="label-q${qGlobalIndex}-${oIdx}">
+                        <input type="radio" name="q${qGlobalIndex}" value="${valor}" data-cat="${categoria.cat}" data-sub="${preguntaNombre}" onclick="selectRow(${qGlobalIndex}, ${oIdx})">
+                        <span class="pts-num">${valor}</span>
+                        <span>${soloTexto}</span>
+                    </label>`;
+            });
+            
+            html += `</div>`;
+            card.innerHTML = html;
+            container.appendChild(card);
+            qGlobalIndex++;
+        });
+    });
+
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function selectRow(q, optIdx) {
+        document.querySelectorAll(`[id^="label-q${q}-"]`).forEach(l => l.classList.remove('selected'));
+        document.getElementById(`label-q${q}-${optIdx}`).classList.add('selected');
+        validarRespuestas();
+    }
+
+    function toggleExtra(selectId, extraId) {
+        const sel = document.getElementById(selectId);
+        const ext = document.getElementById(extraId);
+        ext.className = (sel.value === 'otro' || sel.value === 'otros') ? '' : 'hidden';
+    }
+
+    function validarRespuestas() {
+        let respondidas = document.querySelectorAll('input[type="radio"]:checked').length;
+        let totalPreguntas = qGlobalIndex - 1;
+        
+        let totalPuntos = 0;
+        document.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+            if(r.value !== '9') totalPuntos += parseInt(r.value);
+        });
+        document.getElementById('totalFlotante').innerText = totalPuntos;
+
+        if(respondidas === totalPreguntas) {
+            document.getElementById('botonImprimir').disabled = false;
+            document.getElementById('mensajeError').style.display = 'none';
+        } else {
+            document.getElementById('botonImprimir').disabled = true;
+        }
+    }
+
+    function imprimir() {
+        let totalPreguntas = qGlobalIndex - 1;
+        let respondidas = document.querySelectorAll('input[type="radio"]:checked').length;
+
+        if(respondidas < totalPreguntas) {
+            document.getElementById('mensajeError').style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+            return;
+        }
+
+        const cuerpo = document.getElementById('cuerpoResultados');
+        const seccionCat = document.getElementById('seccionCategorias');
+        cuerpo.innerHTML = "";
+        seccionCat.innerHTML = "<strong>Resultados por Categoría:</strong><br>";
+        
+        let catsPuntajes = {};
+        let totalGeneral = 0;
+
+        for(let i=1; i < qGlobalIndex; i++) {
+            const sel = document.querySelector(`input[name="q${i}"]:checked`);
+            const val = sel.value;
+            const sub = sel.getAttribute('data-sub');
+            const cat = sel.getAttribute('data-cat');
+
+            cuerpo.innerHTML += `<div class="item-print">${i}. ${sub}: <strong>${val} puntos</strong></div>`;
+            
+            if(val !== '9') {
+                catsPuntajes[cat] = (catsPuntajes[cat] || 0) + parseInt(val);
+                totalGeneral += parseInt(val);
+            } else {
+                catsPuntajes[cat] = (catsPuntajes[cat] || 0);
+            }
+        }
+
+        for (const [nombre, puntos] of Object.entries(catsPuntajes)) {
+            seccionCat.innerHTML += `<div style="display:flex; justify-content:space-between; padding:2px 0;"><span>${nombre}:</span> <strong>${puntos} pts</strong></div>`;
+        }
+
+        const inf = document.getElementById('informante').value === 'otro' ? document.getElementById('extraInformante').value : document.getElementById('informante').value;
+        const edu = document.getElementById('educacion').value === 'otros' ? document.getElementById('extraEducacion').value : document.getElementById('educacion').value;
+
+        document.getElementById('infoPacientePrint').innerHTML = `
+            <strong>Nombre:</strong> ${document.getElementById('nombre').value} | <strong>Fecha:</strong> ${document.getElementById('fecha').value}<br>
+            <strong>Informante:</strong> ${inf} | <strong>Educación:</strong> ${edu}
+        `;
+        document.getElementById('totalFinalPrint').innerText = `Puntaje Total Global: ${totalGeneral} Puntos`;
+
+        window.print();
+    }
+    
+    validarRespuestas();
+</script>
+
+</body>
+</html>
